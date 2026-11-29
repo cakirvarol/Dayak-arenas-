@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071b12">
+<link rel="manifest" href="manifest.json">
+<title>DAYAK ARENASI</title>
+<style>
+:root{--green:#08b85c;--dark:#07130e;--panel:#10251a;--yellow:#ffe43b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#145b35,#06120c 65%);color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+header{text-align:center;padding:22px 12px 12px}h1{margin:0;color:var(--yellow);font-size:clamp(30px,8vw,46px);font-weight:1000;letter-spacing:1px;text-shadow:3px 4px #17210d,0 0 18px #00d46b}header p{margin:5px 0;color:#c5e8d2}
+main{max-width:900px;margin:auto;padding:10px 14px 30px}
+.screen{display:none}.screen.active{display:block}
+h2{text-align:center;margin:12px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.person{background:linear-gradient(145deg,#16472d,#0b2115);border:2px solid #2b9c5e;border-radius:16px;padding:8px;color:white;box-shadow:0 7px 0 #031008;min-width:0}
+.person img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#08763b;border-radius:10px;display:block}
+.person b{display:block;text-align:center;font-size:18px;padding:7px 0 2px}
+.hint{text-align:center;color:#c6e5d1;font-size:13px;margin:15px 0}
+.arenaTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.small{border:1px solid #559b70;background:#10291b;color:white;border-radius:12px;padding:9px 13px}
+.health{height:14px;background:#351b1b;border:1px solid #a75a5a;border-radius:20px;overflow:hidden;margin:10px 0}
+#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#00d56a,#a6ff53);transition:width .25s}
+.stage{position:relative;overflow:hidden;min-height:340px;border:2px solid #3a9c61;border-radius:22px;background:radial-gradient(circle,#168d4a 0,#07502b 48%,#062012 100%);display:flex;align-items:end;justify-content:center;padding:10px}
+.stage:before{content:"";position:absolute;width:75%;height:75%;border-radius:50%;background:#20c76a;opacity:.22;top:8%;left:12%}
+#fighter{position:relative;z-index:1;height:300px;max-width:85%;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(0 8px 4px #001b0b)}
+#fighter.hit{animation:hit .42s ease}#fighter.slap{animation:slap .45s ease}#fighter.kick{animation:kick .55s ease}#fighter.special{animation:special .7s ease}
+@keyframes hit{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(-24px) rotate(-9deg)}55%{transform:translateX(16px) rotate(5deg)}100%{transform:none}}
+@keyframes slap{0%{transform:none}30%{transform:rotate(18deg) translateX(25px)}65%{transform:rotate(-7deg) translateX(-8px)}100%{transform:none}}
+@keyframes kick{0%{transform:none}25%{transform:translate(-20px,-8px) rotate(-12deg)}60%{transform:translate(15px,0) rotate(9deg)}100%{transform:none}}
+@keyframes special{0%{transform:none;filter:brightness(1)}25%{transform:translate(-35px,-15px) rotate(-18deg) scale(.95);filter:brightness(1.8)}60%{transform:translate(25px,0) rotate(15deg) scale(1.04)}100%{transform:none;filter:brightness(1)}}
+#impact{position:absolute;z-index:3;top:22%;left:50%;transform:translate(-50%,-50%) scale(.2);font-size:64px;font-weight:1000;color:#fff23b;text-shadow:3px 4px #d22;opacity:0;pointer-events:none}
+#impact.pop{animation:pop .45s ease}@keyframes pop{20%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(-10deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+#quote{min-height:44px;text-align:center;font-weight:800;font-size:18px;color:#fff18a;padding:8px}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.attack{border:0;border-radius:14px;padding:15px 8px;font-weight:900;color:#102014;background:linear-gradient(#ffe95b,#ffb52c);box-shadow:0 5px 0 #98600e;font-size:17px}
+.attack:active{transform:translateY(3px);box-shadow:0 2px 0 #98600e}
+#specialBtn{background:linear-gradient(#ff7c62,#e92e38);color:white;box-shadow:0 5px 0 #7b1721}
+.footerControls{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+#ko{display:none;position:absolute;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;flex-direction:column;font-size:32px;font-weight:1000;color:#ffe43b}
+#ko.show{display:flex}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{min-height:430px}#fighter{height:390px}}
+</style>
+</head>
+<body>
+<header><h1>DAYAK ARENASI</h1><p>Arkadaşını seç. Arenada ortalık karışsın!</p></header>
+<main>
+<section id="menu" class="screen active">
+<h2>Kimi arenaya alıyoruz?</h2>
+<div class="grid" id="people"></div>
+<p class="hint">Bu oyun şaka ve çizgi film tarzı animasyonlar içerir.</p>
+</section>
+<section id="game" class="screen">
+<div class="arenaTop"><button class="small" id="back">← Karakterler</button><b id="name">KARAKTER</b><button class="small" id="sound">🔊 Ses açık</button></div>
+<div class="health"><div id="healthFill"></div></div>
+<div class="stage"><div id="impact">POW!</div><img id="fighter" alt="Seçilen karakter"><div id="ko"><div>NAKAVT! 💫</div><button class="small" id="again">Tekrar başla</button></div></div>
+<div id="quote">Hadi bakalım!</div>
+<div class="controls">
+<button class="attack" data-move="punch">👊 YUMRUK</button>
+<button class="attack" data-move="slap">🖐️ TOKAT</button>
+<button class="attack" data-move="kick">🦶 TEKME</button>
+<button class="attack" id="specialBtn" data-move="special">💥 ÖZEL SALDIRI</button>
+</div>
+<div class="footerControls"><button class="small" id="reset">Canı yenile</button></div>
+</section>
+</main>
+<script>
+const characters=[
+["Barış","baris.jpg"],["Erkan","erkan.jpg"],["Fatih","fatih.jpg"],["Furkan","furkan.jpg"],["Gültekin","gultekin.jpg"],["İdris","idris.jpg"],["Kaan","kaan.jpg"],["Şehmus","sehmus.jpg"],["Ümit","umit.jpg"],["Varol","varol.jpg"]
+];
+const lines={
+punch:["Oha! Ne yaptın sen?","Burnuma geldi!","Bunu saymıyorum!","Bir dakika, daha ısınmadım!"],
+slap:["ŞAP diye oturdu!","Kulağım çınladı!","Yan profilim daha iyiydi!"],
+kick:["Belimden ses geldi!","Hakem nerede?","Ayakkabının izi kaldı!"],
+special:["BU NASIL GÜÇ?!","Arenanın zemini sallandı!","Tamam tamam, mola!"]
+};
+let selected=null,hp=100,soundOn=true,audioCtx=null;
+const $=id=>document.getElementById(id);
+const people=$("people");
+characters.forEach(([name,file])=>{
+ const b=document.createElement("button");b.className="person";
+ const im=document.createElement("img");im.src=file;im.alt=name;
+ im.onerror=()=>{im.style.display="none";b.insertAdjacentHTML("afterbegin",`<div style="aspect-ratio:1;background:#08763b;display:grid;place-items:center;font-size:54px">🥊</div>`)}
+ b.append(im);const label=document.createElement("b");label.textContent=name;b.append(label);b.onclick=()=>start(name,file);people.append(b);
+});
+function start(name,file){selected={name,file};hp=100;$("name").textContent=name.toLocaleUpperCase("tr-TR");$("fighter").src=file;$("fighter").style.display="block";$("healthFill").style.width="100%";$("quote").textContent=`${name}, arenaya hoş geldin!`; $("ko").classList.remove("show");$("menu").classList.remove("active");$("game").classList.add("active")}
+$("back").onclick=()=>{$("game").classList.remove("active");$("menu").classList.add("active")};
+$("reset").onclick=()=>{hp=100;$("healthFill").style.width="100%";$("ko").classList.remove("show");$("quote").textContent="Can yenilendi. Devam!";$("fighter").style.display="block"};
+$("again").onclick=$("reset").onclick;
+$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 Ses açık":"🔇 Ses kapalı"};
+function beep(type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);osc.type=type==="slap"?"triangle":"sawtooth";osc.frequency.setValueAtTime(type==="special"?180:type==="kick"?100:type==="slap"?320:140,audioCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(45,audioCtx.currentTime+.16);gain.gain.setValueAtTime(.16,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.2);osc.start();osc.stop(audioCtx.currentTime+.21)}catch(e){}}
+document.querySelectorAll("[data-move]").forEach(btn=>btn.addEventListener("click",()=>{
+ if(!selected||hp<=0)return;const move=btn.dataset.move,fig=$("fighter"),impact=$("impact");
+ fig.classList.remove("hit","slap","kick","special");void fig.offsetWidth;fig.classList.add(move==="punch"?"hit":move);
+ impact.textContent=move==="punch"?"POW!":move==="slap"?"ŞAAK!":move==="kick"?"BOOM!":"KABOOM!";
+ impact.classList.remove("pop");void impact.offsetWidth;impact.classList.add("pop");beep(move);
+ hp=Math.max(0,hp-(move==="special"?28:move==="kick"?18:move==="slap"?13:15));$("healthFill").style.width=hp+"%";
+ const options=lines[move];$("quote").textContent=selected.name+": "+options[Math.floor(Math.random()*options.length)];
+ if(hp===0){$("ko").classList.add("show");$("quote").textContent=selected.name+" pes etti!";beep("special")}
+}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
